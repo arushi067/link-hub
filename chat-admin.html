@@ -787,7 +787,7 @@
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBH6i8ezjhqxvGx8RZrpfVc-fcdgi0hhBM",
       authDomain: "arushi-linkhub.firebaseapp.com",
-      databaseURL: "https://arushi-linkhub-default-rtdb.firebaseio.com",
+      databaseURL: "https://arushi-linkhub-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "arushi-linkhub",
       storageBucket: "arushi-linkhub.firebasestorage.app",
       messagingSenderId: "974388315383",
@@ -1098,7 +1098,8 @@
           const canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
           const compressed = canvas.toDataURL("image/jpeg", 0.78);
 
           await sendAdminPayload({
