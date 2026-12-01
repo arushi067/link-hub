@@ -47,7 +47,7 @@
     .hidden { display: none !important; }
 
     /* =========================
-       LOGIN (MATCHING ADMIN.HTML)
+       LOGIN
     ========================= */
     .login-wrap {
       display: grid;
@@ -137,6 +137,12 @@
     .btn-primary:hover {
       background: var(--pink-dark);
       transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .btn-secondary {
@@ -441,7 +447,6 @@
       max-width: 75%;
     }
 
-    /* Admin (Arushi) on Right, Visitor on Left */
     .msg-row.admin {
       align-self: flex-end;
       align-items: flex-end;
@@ -507,7 +512,7 @@
       margin: 3px 8px 0;
     }
 
-    /* Reply Bar (Text + Image + Voice) */
+    /* Reply Bar (Text + Image + Voice Note) */
     .reply-bar {
       display: flex;
       align-items: center;
@@ -645,7 +650,7 @@
 
 <body>
 
-  <!-- LOGIN (SAME AS ADMIN.HTML) -->
+  <!-- LOGIN -->
   <div id="loginScreen" class="login-wrap">
     <section class="login-card" aria-labelledby="loginTitle">
       <div class="brand-mark">A</div>
@@ -673,7 +678,7 @@
       <p id="loginMsg" class="msg" role="alert"></p>
 
       <div id="statusBox" class="status-box">
-        Checking Firebase connection…
+        Connecting to Firebase…
       </div>
     </section>
   </div>
@@ -775,20 +780,20 @@
   </div>
 
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getDatabase, ref, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  const firebaseConfig = {
-  apiKey: "AIzaSyBH6i8ezjhqxvGx8RZrpfVc-fcdgi0hhBM",
-  authDomain: "arushi-linkhub.firebaseapp.com",
-  projectId: "arushi-linkhub",
-  storageBucket: "arushi-linkhub.firebasestorage.app",
-  messagingSenderId: "974388315383",
-  appId: "1:974388315383:web:5629fbc1ba323cb6c43ff2",
-  measurementId: "G-VP68Q2Z86P"
-};
-
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBH6i8ezjhqxvGx8RZrpfVc-fcdgi0hhBM",
+      authDomain: "arushi-linkhub.firebaseapp.com",
+      databaseURL: "https://arushi-linkhub-default-rtdb.firebaseio.com",
+      projectId: "arushi-linkhub",
+      storageBucket: "arushi-linkhub.firebasestorage.app",
+      messagingSenderId: "974388315383",
+      appId: "1:974388315383:web:5629fbc1ba323cb6c43ff2",
+      measurementId: "G-VP68Q2Z86P"
+    };
 
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -831,13 +836,11 @@
     let allRoomsData = {};
     let selectedRoomId = null;
 
-    if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) {
-      statusBox.textContent = "⚠️ Paste your Firebase config inside chat-admin.html (matching admin.js) to connect.";
-    } else {
-      const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    try {
+      const app = getApps().length > 0 ? getApp() : initializeApp(FIREBASE_CONFIG);
       auth = getAuth(app);
-      db = getDatabase(app);
-      statusBox.textContent = "Firebase connected. Ready to log in.";
+      db = getDatabase(app, FIREBASE_CONFIG.databaseURL);
+      statusBox.textContent = "Firebase ready. Enter your admin email and password to sign in.";
 
       onAuthStateChanged(auth, (user) => {
         if (user) {
@@ -848,11 +851,18 @@
           dashboard.classList.add("hidden");
           loginScreen.classList.remove("hidden");
         }
+      }, (err) => {
+        statusBox.textContent = "Auth listener error: " + err.message;
       });
+    } catch (err) {
+      statusBox.textContent = "Firebase initialization error: " + err.message;
     }
 
     loginBtn.addEventListener("click", async () => {
-      if (!auth) return;
+      if (!auth) {
+        loginMsg.textContent = "Authentication is not ready yet.";
+        return;
+      }
       loginMsg.textContent = "";
       loginBtn.disabled = true;
       try {
@@ -926,6 +936,8 @@
           activeVisitorName.textContent = "Select a visitor";
           adminMessagesArea.innerHTML = `<div class="empty-state-center"><p>Chat cleared or expired.</p></div>`;
         }
+      }, (err) => {
+        adminMessagesArea.innerHTML = `<div class="empty-state-center"><p>Database read error: ${err.message}</p></div>`;
       });
     }
 
@@ -1050,7 +1062,6 @@
       });
     }
 
-    // 1. Send Text Reply
     adminReplyForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = adminReplyInput.value.trim();
@@ -1059,7 +1070,6 @@
       await sendAdminPayload({ type: "text", text });
     });
 
-    // 2. Send Image Reply
     adminImageBtn.addEventListener("click", () => {
       if (!selectedRoomId) return;
       adminImageInput.click();
@@ -1103,7 +1113,6 @@
       adminImageInput.value = "";
     });
 
-    // 3. Record & Send Voice Reply
     let mediaRecorder = null;
     let audioChunks = [];
     let recInterval = null;
@@ -1203,7 +1212,6 @@
       }
     });
 
-    // Clear entire visitor thread
     clearChatBtn.addEventListener("click", async () => {
       if (!db || !selectedRoomId) return;
       if (confirm(`Delete all messages with @${allRoomsData[selectedRoomId]?.displayUser}?`)) {
