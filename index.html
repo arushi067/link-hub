@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8147359101264114"
-     crossorigin="anonymous"></script>
-
-  <script data-cfasync="false" src="https://afders.org/1/5a07a0920fe12b29ac0b4f8e6213b2e5"></script>
-  <script data-cfasync="false" src="https://bicea.org/14/f9c80b391c5f875e4e66475d50fa45ab"></script>
-  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121417">
@@ -675,6 +668,18 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
 
+    .chat-error-banner {
+      align-self: center;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #fff2f2;
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      color: #c62828;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
     /* Message Bubbles (iMessage Blue & Grey) */
     .msg-row {
       display: flex;
@@ -1210,7 +1215,7 @@
 
   <!-- LIVE CHAT SYSTEM (TEXT + IMAGE + VOICE + 7-DAY RETENTION) -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const CHAT_FIREBASE_CONFIG = {
@@ -1261,14 +1266,21 @@
 
     let db = null;
     let unsubscribeChat = null;
+    let lastChatError = "";
 
     if (CHAT_FIREBASE_CONFIG.databaseURL) {
-      const chatApp = getApps().length ? getApps()[0] : initializeApp(CHAT_FIREBASE_CONFIG);
-      db = getDatabase(chatApp);
+      try {
+        const chatApp = getApps().length > 0 ? getApp() : initializeApp(CHAT_FIREBASE_CONFIG);
+        db = getDatabase(chatApp, CHAT_FIREBASE_CONFIG.databaseURL);
+      } catch (err) {
+        console.error("Chat Firebase init error:", err);
+        lastChatError = err.message || "Could not connect to chat database.";
+      }
     }
 
     function sanitizeRoomId(name) {
-      return name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      const cleaned = name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      return cleaned || "guest";
     }
 
     function formatTime(ts) {
@@ -1333,18 +1345,32 @@
 
     async function pushPayload(payload) {
       const username = localStorage.getItem(STORAGE_USER_KEY);
-      if (!username) return;
+      if (!username) {
+        usernameGate.classList.remove("hidden");
+        return false;
+      }
       const roomId = sanitizeRoomId(username);
+      lastChatError = "";
 
       if (db) {
-        const roomRef = ref(db, `live_chats/${roomId}/messages`);
-        await push(roomRef, payload);
+        try {
+          const roomRef = ref(db, `live_chats/${roomId}/messages`);
+          await push(roomRef, payload);
+          return true;
+        } catch (err) {
+          console.error("Chat send failed:", err);
+          lastChatError = `Send failed: ${err.message || "check database rules/connection"}`;
+          const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
+          renderMessages(allLocal[roomId] || [], username);
+          return false;
+        }
       } else {
         const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
         if (!allLocal[roomId]) allLocal[roomId] = [];
         allLocal[roomId].push(payload);
         localStorage.setItem(STORAGE_MSGS_KEY, JSON.stringify(allLocal));
         renderMessages(allLocal[roomId], username);
+        return true;
       }
     }
 
@@ -1357,6 +1383,13 @@
           ✨ Messages with <strong>Arushi</strong> automatically disappear after 7 days.
         </div>
       `;
+
+      if (lastChatError) {
+        const errBanner = document.createElement("div");
+        errBanner.className = "chat-error-banner";
+        errBanner.textContent = lastChatError;
+        chatMessagesArea.appendChild(errBanner);
+      }
 
       if (validMessages.length === 0) {
         const welcomeRow = document.createElement("div");
@@ -1444,6 +1477,11 @@
 
           list.sort((a, b) => a.timestamp - b.timestamp);
           renderMessages(list, username);
+        }, (err) => {
+          console.error("Chat sync error:", err);
+          lastChatError = `Sync error: ${err.message}`;
+          const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
+          renderMessages(allLocal[roomId] || [], username);
         });
       } else {
         const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
@@ -1460,22 +1498,34 @@
       e.preventDefault();
       const text = chatMessageInput.value.trim();
       const username = localStorage.getItem(STORAGE_USER_KEY);
-      if (!text || !username) return;
+      if (!text) return;
+      if (!username) {
+        usernameGate.classList.remove("hidden");
+        visitorUsernameInput.focus();
+        return;
+      }
 
-      chatMessageInput.value = "";
-      await pushPayload({
+      const payload = {
         sender: "visitor",
         username: username,
         type: "text",
         text: text,
         timestamp: Date.now()
-      });
+      };
+
+      const ok = await pushPayload(payload);
+      if (ok) {
+        chatMessageInput.value = "";
+      }
     });
 
     // 2. Send Compressed Image Message
     chatImageBtn.addEventListener("click", () => {
       const username = localStorage.getItem(STORAGE_USER_KEY);
-      if (!username) return;
+      if (!username) {
+        usernameGate.classList.remove("hidden");
+        return;
+      }
       chatImageInput.click();
     });
 
@@ -1546,7 +1596,10 @@
 
     chatVoiceBtn.addEventListener("click", async () => {
       const username = localStorage.getItem(STORAGE_USER_KEY);
-      if (!username) return;
+      if (!username) {
+        usernameGate.classList.remove("hidden");
+        return;
+      }
 
       if (mediaRecorder && mediaRecorder.state === "recording") {
         shouldSendRecording = true;
