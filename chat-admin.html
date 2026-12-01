@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f4f1ed">
+
+  <title>Arushi Live Chat Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <style>
+    :root {
+      --page: #f4f1ed;
+      --paper: #fffefa;
+      --ink: #252124;
+      --muted: #766e71;
+      --line: #e4ddd8;
+      --pink: #d94b83;
+      --pink-dark: #bb3269;
+      --pink-soft: #fff1f6;
+      --green: #24945f;
+      --red: #d94658;
+      --shadow: 0 10px 28px rgba(47, 34, 39, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--page);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* =========================
+       LOGIN (MATCHING ADMIN.HTML)
+    ========================= */
+    .login-wrap {
+      display: grid;
+      min-height: 100vh;
+      padding: 20px;
+      place-items: center;
+    }
+
+    .login-card {
+      width: min(100%, 400px);
+      padding: 34px 30px 29px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 15px;
+      border-radius: 50%;
+      background: var(--pink);
+      color: #ffffff;
+      font-family: "Playfair Display", serif;
+      font-size: 25px;
+      font-weight: 700;
+      place-items: center;
+    }
+
+    .login-card h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 27px;
+      font-weight: 600;
+    }
+
+    .sub {
+      margin: 8px 0 23px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .field {
+      margin-bottom: 13px;
+      text-align: left;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #51484b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid #ddd5d4;
+      border-radius: 8px;
+      outline: none;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 11px 12px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(217, 75, 131, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: var(--pink);
+      color: #ffffff;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--pink-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      border: 1px solid #ddd5d4;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #4e4447;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #fff2f6;
+    }
+
+    .msg {
+      min-height: 18px;
+      margin-top: 10px;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-box {
+      margin-top: 13px;
+      padding: 10px;
+      border: 1px solid #eadce2;
+      border-radius: 8px;
+      background: #fff9fb;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    /* =========================
+       CHAT ADMIN DASHBOARD
+    ========================= */
+    .dashboard {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      padding: 24px 20px 30px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      color: var(--pink-dark);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .topbar h1 {
+      margin-top: 3px;
+      font-family: "Playfair Display", serif;
+      font-size: 27px;
+      font-weight: 600;
+    }
+
+    .chat-admin-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    /* Left Visitor List */
+    .rooms-sidebar {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .rooms-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rooms-head h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .room-count-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rooms-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .room-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .room-item:hover {
+      background: #fff6f9;
+    }
+
+    .room-item.active {
+      background: var(--pink-soft);
+      border-color: rgba(217, 75, 131, 0.25);
+    }
+
+    .room-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d94b83, #f08ab1);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .room-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .room-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .room-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .room-time {
+      font-size: 10.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .room-preview {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .unread-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--pink);
+      flex-shrink: 0;
+    }
+
+    /* Right Active Conversation Panel */
+    .chat-panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .chat-panel-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .chat-panel-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-rooms-btn {
+      display: none;
+      border: 1px solid #ddd5d4;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chat-panel-user h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chat-panel-user span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .danger-btn {
+      border: 1px solid rgba(217, 70, 88, 0.3);
+      border-radius: 8px;
+      background: #fff5f6;
+      color: var(--red);
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .danger-btn:hover {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    /* Messages Stream */
+    .admin-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(255, 228, 238, 0.5) 0px, transparent 50%),
+        radial-gradient(at 85% 30%, rgba(224, 242, 254, 0.5) 0px, transparent 50%),
+        radial-gradient(#d8d8df 0.75px, transparent 0.75px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+    }
+
+    .empty-state-center {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+    }
+    .empty-state-center i {
+      font-size: 32px;
+      color: #e4bccb;
+      margin-bottom: 10px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 75%;
+    }
+
+    /* Admin (Arushi) on Right, Visitor on Left */
+    .msg-row.admin {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .msg-row.visitor {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-sender-tag {
+      font-size: 11px;
+      color: #8e8e93;
+      margin: 0 8px 3px;
+      font-weight: 600;
+    }
+
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.42;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .msg-row.admin .msg-bubble {
+      background: var(--pink);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .msg-row.visitor .msg-bubble {
+      background: #e9e9eb;
+      color: #111111;
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg-bubble.image-bubble {
+      padding: 5px;
+    }
+    .msg-bubble.image-bubble img {
+      display: block;
+      max-width: 240px;
+      max-height: 290px;
+      width: 100%;
+      border-radius: 14px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .msg-bubble.audio-bubble {
+      padding: 8px 12px;
+    }
+    .msg-bubble.audio-bubble audio {
+      height: 34px;
+      max-width: 225px;
+      outline: none;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: #8e8e93;
+      margin: 3px 8px 0;
+    }
+
+    /* Reply Bar (Text + Image + Voice) */
+    .reply-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .media-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #e4ddd8;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #5b5255;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .media-btn:hover {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+    }
+    .media-btn.recording {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+      animation: recPulse 1s infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .reply-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 4px 6px 4px 14px;
+      border: 1px solid #ddd5d4;
+      border-radius: 22px;
+      background: #ffffff;
+      min-width: 0;
+    }
+
+    .reply-input-wrap input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14.5px;
+      color: var(--ink);
+      padding: 5px 0;
+      min-width: 0;
+    }
+
+    .send-reply-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: var(--pink);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .send-reply-btn:hover {
+      background: var(--pink-dark);
+    }
+
+    .recording-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border: 1px solid rgba(217, 70, 88, 0.35);
+      border-radius: 22px;
+      background: #fff2f4;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .rec-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: recPulse 1s infinite;
+    }
+    .cancel-rec-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+
+    /* Image Lightbox */
+    .img-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(20, 16, 18, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .img-modal.active { display: flex; }
+    .img-modal img {
+      max-width: 92vw;
+      max-height: 85vh;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .dashboard { padding: 14px 10px; }
+      .chat-admin-grid { grid-template-columns: 1fr; }
+      .rooms-sidebar.mobile-hidden { display: none; }
+      .chat-panel.mobile-hidden { display: none; }
+      .mobile-rooms-btn { display: inline-block; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGIN (SAME AS ADMIN.HTML) -->
+  <div id="loginScreen" class="login-wrap">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="brand-mark">A</div>
+
+      <h1 id="loginTitle">Chat Admin Login</h1>
+
+      <p class="sub">
+        Reply to visitor live messages, photos, and voice notes as Arushi.
+      </p>
+
+      <div class="field">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" placeholder="admin@email.com" autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="Your password" autocomplete="current-password">
+      </div>
+
+      <button id="loginBtn" class="btn-primary" type="button">
+        Log in securely
+      </button>
+
+      <p id="loginMsg" class="msg" role="alert"></p>
+
+      <div id="statusBox" class="status-box">
+        Checking Firebase connection…
+      </div>
+    </section>
+  </div>
+
+  <!-- LIVE CHAT ADMIN DASHBOARD -->
+  <div id="dashboard" class="dashboard hidden">
+
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Arushi Real • Live Messenger</p>
+        <h1>Chat Inbox</h1>
+      </div>
+
+      <button id="logoutBtn" class="btn-secondary" type="button">
+        Log out
+      </button>
+    </header>
+
+    <div class="chat-admin-grid">
+
+      <!-- Left: Visitor Conversations List -->
+      <aside class="rooms-sidebar" id="roomsSidebar">
+        <div class="rooms-head">
+          <h2>Visitors</h2>
+          <span class="room-count-badge" id="roomCountBadge">0</span>
+        </div>
+        <div class="rooms-list" id="roomsList">
+          <div class="empty-state-center">
+            <p style="font-size:13px;">Loading chats…</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Active Chat Thread & Reply Bar -->
+      <section class="chat-panel mobile-hidden" id="chatPanel">
+        <div class="chat-panel-header">
+          <div class="chat-panel-user">
+            <button type="button" class="mobile-rooms-btn" id="mobileBackToRooms">
+              <i class="fa-solid fa-chevron-left"></i> Chats
+            </button>
+            <div>
+              <h3 id="activeVisitorName">Select a visitor</h3>
+              <span id="activeVisitorSub">Replying as Arushi • 7-day auto-expiry</span>
+            </div>
+          </div>
+
+          <button type="button" class="danger-btn hidden" id="clearChatBtn">
+            Clear chat
+          </button>
+        </div>
+
+        <div class="admin-messages-area" id="adminMessagesArea">
+          <div class="empty-state-center">
+            <i class="fa-regular fa-comments"></i>
+            <p>Choose a username on the left to view and reply to messages.</p>
+          </div>
+        </div>
+
+        <!-- Reply Controls: Image + Text + Voice Note -->
+        <form class="reply-bar hidden" id="adminReplyForm">
+          <input type="file" id="adminImageInput" accept="image/*" class="hidden">
+
+          <button type="button" class="media-btn" id="adminImageBtn" title="Send Image">
+            <i class="fa-solid fa-camera"></i>
+          </button>
+
+          <div class="reply-input-wrap" id="adminTextWrap">
+            <input type="text" id="adminReplyInput" placeholder="Reply as Arushi..." autocomplete="off">
+            <button type="submit" class="send-reply-btn" title="Send Reply">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+
+          <div class="recording-bar hidden" id="adminRecordingBar">
+            <div>
+              <span class="rec-dot"></span>
+              <span id="adminRecTimer">0:00</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="cancel-rec-btn" id="adminCancelRecBtn">Cancel</button>
+              <button type="button" class="send-reply-btn" id="adminSendVoiceBtn" title="Send Voice Message">
+                <i class="fa-solid fa-arrow-up"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="media-btn" id="adminVoiceBtn" title="Record Voice Message">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+        </form>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Full-screen image preview -->
+  <div class="img-modal" id="imgModal" onclick="this.classList.remove('active')">
+    <img id="imgModalPreview" src="" alt="Preview">
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Paste the exact same Firebase config object used in your admin.js & index.html
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboard = document.getElementById("dashboard");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginPass = document.getElementById("loginPass");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginMsg = document.getElementById("loginMsg");
+    const statusBox = document.getElementById("statusBox");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const roomsSidebar = document.getElementById("roomsSidebar");
+    const chatPanel = document.getElementById("chatPanel");
+    const mobileBackToRooms = document.getElementById("mobileBackToRooms");
+    const roomsList = document.getElementById("roomsList");
+    const roomCountBadge = document.getElementById("roomCountBadge");
+
+    const activeVisitorName = document.getElementById("activeVisitorName");
+    const activeVisitorSub = document.getElementById("activeVisitorSub");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const adminMessagesArea = document.getElementById("adminMessagesArea");
+    const adminReplyForm = document.getElementById("adminReplyForm");
+    const adminReplyInput = document.getElementById("adminReplyInput");
+
+    const adminImageBtn = document.getElementById("adminImageBtn");
+    const adminImageInput = document.getElementById("adminImageInput");
+    const adminVoiceBtn = document.getElementById("adminVoiceBtn");
+    const adminTextWrap = document.getElementById("adminTextWrap");
+    const adminRecordingBar = document.getElementById("adminRecordingBar");
+    const adminRecTimer = document.getElementById("adminRecTimer");
+    const adminCancelRecBtn = document.getElementById("adminCancelRecBtn");
+    const adminSendVoiceBtn = document.getElementById("adminSendVoiceBtn");
+
+    const imgModal = document.getElementById("imgModal");
+    const imgModalPreview = document.getElementById("imgModalPreview");
+
+    let auth = null;
+    let db = null;
+    let allRoomsData = {};
+    let selectedRoomId = null;
+
+    if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) {
+      statusBox.textContent = "⚠️ Paste your Firebase config inside chat-admin.html (matching admin.js) to connect.";
+    } else {
+      const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
+      db = getDatabase(app);
+      statusBox.textContent = "Firebase connected. Ready to log in.";
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          loginScreen.classList.add("hidden");
+          dashboard.classList.remove("hidden");
+          listenToAllChats();
+        } else {
+          dashboard.classList.add("hidden");
+          loginScreen.classList.remove("hidden");
+        }
+      });
+    }
+
+    loginBtn.addEventListener("click", async () => {
+      if (!auth) return;
+      loginMsg.textContent = "";
+      loginBtn.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPass.value);
+      } catch (err) {
+        loginMsg.textContent = err.message || "Login failed.";
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    loginPass.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loginBtn.click();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      if (auth) signOut(auth);
+    });
+
+    mobileBackToRooms.addEventListener("click", () => {
+      roomsSidebar.classList.remove("mobile-hidden");
+      chatPanel.classList.add("mobile-hidden");
+    });
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function listenToAllChats() {
+      const chatsRef = ref(db, "live_chats");
+      onValue(chatsRef, (snapshot) => {
+        const raw = snapshot.val() || {};
+        const now = Date.now();
+        const cleanedRooms = {};
+
+        Object.entries(raw).forEach(([roomId, roomObj]) => {
+          const msgsObj = roomObj?.messages || {};
+          const validList = [];
+
+          Object.entries(msgsObj).forEach(([msgKey, msgVal]) => {
+            if (msgVal && msgVal.timestamp && (now - msgVal.timestamp) > SEVEN_DAYS_MS) {
+              remove(ref(db, `live_chats/${roomId}/messages/${msgKey}`));
+            } else if (msgVal) {
+              validList.push({ id: msgKey, ...msgVal });
+            }
+          });
+
+          if (validList.length > 0) {
+            validList.sort((a, b) => a.timestamp - b.timestamp);
+            const displayUser = validList.find(m => m.username)?.username || roomId;
+            cleanedRooms[roomId] = {
+              roomId,
+              displayUser,
+              messages: validList,
+              lastMsg: validList[validList.length - 1]
+            };
+          }
+        });
+
+        allRoomsData = cleanedRooms;
+        renderRoomsList();
+
+        if (selectedRoomId && allRoomsData[selectedRoomId]) {
+          renderActiveConversation(selectedRoomId);
+        } else if (selectedRoomId && !allRoomsData[selectedRoomId]) {
+          selectedRoomId = null;
+          adminReplyForm.classList.add("hidden");
+          clearChatBtn.classList.add("hidden");
+          activeVisitorName.textContent = "Select a visitor";
+          adminMessagesArea.innerHTML = `<div class="empty-state-center"><p>Chat cleared or expired.</p></div>`;
+        }
+      });
+    }
+
+    function renderRoomsList() {
+      const rooms = Object.values(allRoomsData).sort((a, b) => b.lastMsg.timestamp - a.lastMsg.timestamp);
+      roomCountBadge.textContent = rooms.length;
+
+      if (rooms.length === 0) {
+        roomsList.innerHTML = `
+          <div class="empty-state-center">
+            <p style="font-size:13px;">No active visitor messages yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      roomsList.innerHTML = "";
+      rooms.forEach(room => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `room-item ${room.roomId === selectedRoomId ? "active" : ""}`;
+
+        const last = room.lastMsg;
+        const previewText = last.type === "image"
+          ? "📷 Sent a photo"
+          : last.type === "audio"
+          ? "🎤 Voice message"
+          : (last.text || "");
+
+        const needsReply = last.sender === "visitor";
+
+        btn.innerHTML = `
+          <div class="room-avatar">${room.displayUser.charAt(0)}</div>
+          <div class="room-meta">
+            <div class="room-top">
+              <span class="room-name">@${room.displayUser}</span>
+              <span class="room-time">${formatTime(last.timestamp)}</span>
+            </div>
+            <div class="room-preview">${last.sender === "admin" ? "You: " : ""}${previewText}</div>
+          </div>
+          ${needsReply ? '<span class="unread-dot" title="Waiting for reply"></span>' : ""}
+        `;
+
+        btn.addEventListener("click", () => {
+          selectedRoomId = room.roomId;
+          roomsSidebar.classList.add("mobile-hidden");
+          chatPanel.classList.remove("mobile-hidden");
+          renderRoomsList();
+          renderActiveConversation(room.roomId);
+        });
+
+        roomsList.appendChild(btn);
+      });
+    }
+
+    function renderActiveConversation(roomId) {
+      const room = allRoomsData[roomId];
+      if (!room) return;
+
+      activeVisitorName.textContent = `@${room.displayUser}`;
+      activeVisitorSub.textContent = `${room.messages.length} messages • Replying as Arushi`;
+      clearChatBtn.classList.remove("hidden");
+      adminReplyForm.classList.remove("hidden");
+
+      adminMessagesArea.innerHTML = "";
+
+      room.messages.forEach(msg => {
+        const isAdmin = msg.sender === "admin";
+        const row = document.createElement("div");
+        row.className = `msg-row ${isAdmin ? "admin" : "visitor"}`;
+
+        const tag = document.createElement("span");
+        tag.className = "msg-sender-tag";
+        tag.textContent = isAdmin ? "Arushi (You)" : `@${room.displayUser}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (msg.type === "image" && msg.mediaData) {
+          bubble.classList.add("image-bubble");
+          const img = document.createElement("img");
+          img.src = msg.mediaData;
+          img.alt = "Photo";
+          img.addEventListener("click", () => {
+            imgModalPreview.src = msg.mediaData;
+            imgModal.classList.add("active");
+          });
+          bubble.appendChild(img);
+        } else if (msg.type === "audio" && msg.mediaData) {
+          bubble.classList.add("audio-bubble");
+          const audio = document.createElement("audio");
+          audio.controls = true;
+          audio.preload = "metadata";
+          audio.src = msg.mediaData;
+          bubble.appendChild(audio);
+        } else {
+          bubble.textContent = msg.text || "";
+        }
+
+        const time = document.createElement("span");
+        time.className = "msg-time";
+        time.textContent = formatTime(msg.timestamp);
+
+        row.appendChild(tag);
+        row.appendChild(bubble);
+        row.appendChild(time);
+        adminMessagesArea.appendChild(row);
+      });
+
+      adminMessagesArea.scrollTop = adminMessagesArea.scrollHeight;
+    }
+
+    async function sendAdminPayload(payload) {
+      if (!db || !selectedRoomId) return;
+      const room = allRoomsData[selectedRoomId];
+      const msgRef = ref(db, `live_chats/${selectedRoomId}/messages`);
+      await push(msgRef, {
+        sender: "admin",
+        username: room ? room.displayUser : selectedRoomId,
+        timestamp: Date.now(),
+        ...payload
+      });
+    }
+
+    // 1. Send Text Reply
+    adminReplyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = adminReplyInput.value.trim();
+      if (!text || !selectedRoomId) return;
+      adminReplyInput.value = "";
+      await sendAdminPayload({ type: "text", text });
+    });
+
+    // 2. Send Image Reply
+    adminImageBtn.addEventListener("click", () => {
+      if (!selectedRoomId) return;
+      adminImageInput.click();
+    });
+
+    adminImageInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !selectedRoomId) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+
+          await sendAdminPayload({
+            type: "image",
+            text: "📷 Photo",
+            mediaData: compressed
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      adminImageInput.value = "";
+    });
+
+    // 3. Record & Send Voice Reply
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+    let activeStream = null;
+    let shouldSendRec = false;
+
+    function cleanupRecUI() {
+      clearInterval(recInterval);
+      recInterval = null;
+      recSeconds = 0;
+      adminRecTimer.textContent = "0:00";
+      adminRecordingBar.classList.add("hidden");
+      adminTextWrap.classList.remove("hidden");
+      adminVoiceBtn.classList.remove("recording");
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+    }
+
+    adminVoiceBtn.addEventListener("click", async () => {
+      if (!selectedRoomId) return;
+
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        shouldSendRec = true;
+        mediaRecorder.stop();
+        return;
+      }
+
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        shouldSendRec = false;
+        mediaRecorder = new MediaRecorder(activeStream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const sendFlag = shouldSendRec;
+          const chunks = [...audioChunks];
+          const mime = mediaRecorder.mimeType || "audio/webm";
+          cleanupRecUI();
+
+          if (sendFlag && chunks.length > 0) {
+            const blob = new Blob(chunks, { type: mime });
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+              await sendAdminPayload({
+                type: "audio",
+                text: "🎤 Voice message",
+                mediaData: reader.result
+              });
+            };
+            reader.readAsDataURL(blob);
+          }
+        };
+
+        mediaRecorder.start();
+        adminTextWrap.classList.add("hidden");
+        adminRecordingBar.classList.remove("hidden");
+        adminVoiceBtn.classList.add("recording");
+
+        recSeconds = 0;
+        adminRecTimer.textContent = "0:00";
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const mins = Math.floor(recSeconds / 60);
+          const secs = String(recSeconds % 60).padStart(2, "0");
+          adminRecTimer.textContent = `${mins}:${secs}`;
+          if (recSeconds >= 60) {
+            shouldSendRec = true;
+            mediaRecorder.stop();
+          }
+        }, 1000);
+      } catch (err) {
+        alert("Microphone permission is needed to record voice replies.");
+        cleanupRecUI();
+      }
+    });
+
+    adminCancelRecBtn.addEventListener("click", () => {
+      shouldSendRec = false;
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      } else {
+        cleanupRecUI();
+      }
+    });
+
+    adminSendVoiceBtn.addEventListener("click", () => {
+      shouldSendRec = true;
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    });
+
+    // Clear entire visitor thread
+    clearChatBtn.addEventListener("click", async () => {
+      if (!db || !selectedRoomId) return;
+      if (confirm(`Delete all messages with @${allRoomsData[selectedRoomId]?.displayUser}?`)) {
+        await remove(ref(db, `live_chats/${selectedRoomId}`));
+      }
+    });
+  </script>
+
+</body>
+</html>
