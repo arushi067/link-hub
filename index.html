@@ -511,7 +511,7 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      z-index: 600;
       display: none;
       align-items: center;
       justify-content: center;
@@ -616,27 +616,22 @@
     .chat-header-user {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
     .chat-header-avatar {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid #e5e5ea;
     }
     .chat-header-name {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       color: #111111;
       display: flex;
       align-items: center;
-      gap: 4px;
-    }
-    .chat-header-sub {
-      font-size: 11px;
-      color: #8e8e93;
-      margin-top: 1px;
+      gap: 5px;
     }
 
     .chat-user-pill {
@@ -657,7 +652,7 @@
       padding: 18px 14px 20px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       background-color: #ffffff;
       background-image:
         radial-gradient(at 15% 15%, rgba(255, 228, 238, 0.55) 0px, transparent 50%),
@@ -684,7 +679,7 @@
     .msg-row {
       display: flex;
       flex-direction: column;
-      max-width: 76%;
+      max-width: 78%;
       animation: msgPop 0.2s ease-out;
     }
     @keyframes msgPop {
@@ -718,6 +713,32 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
 
+    .msg-bubble.image-bubble {
+      padding: 5px;
+      overflow: hidden;
+    }
+    .msg-bubble.image-bubble img {
+      display: block;
+      max-width: 240px;
+      max-height: 290px;
+      width: 100%;
+      border-radius: 15px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .msg-bubble.audio-bubble {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .msg-bubble.audio-bubble audio {
+      height: 34px;
+      max-width: 225px;
+      outline: none;
+    }
+
     /* Visitor (Right - Blue) */
     .msg-row.visitor .msg-bubble {
       background: #1982fc;
@@ -738,15 +759,43 @@
       margin: 3px 8px 0;
     }
 
-    /* Bottom Input Bar */
+    /* Bottom Input Bar with Image & Voice Controls */
     .chat-input-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
+      gap: 8px;
+      padding: 10px 12px;
       border-top: 1px solid #dcdce0;
       background: #f8f8fa;
       flex-shrink: 0;
+    }
+
+    .chat-media-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: #e5e5ea;
+      color: #636366;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .chat-media-btn:hover {
+      background: #d1d1d6;
+      color: #111111;
+    }
+    .chat-media-btn.recording {
+      background: #ff3b30;
+      color: #ffffff;
+      animation: recPulse 1.1s infinite ease-in-out;
+    }
+    @keyframes recPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
     }
 
     .chat-input-wrap {
@@ -757,6 +806,7 @@
       border: 1px solid #d1d1d6;
       border-radius: 22px;
       background: #ffffff;
+      min-width: 0;
     }
 
     .chat-input-wrap input {
@@ -767,9 +817,43 @@
       font-size: 15px;
       color: #111111;
       padding: 5px 0;
+      min-width: 0;
     }
     .chat-input-wrap input::placeholder {
       color: #aeaeb2;
+    }
+
+    /* Live Recording Status Pill inside input bar */
+    .recording-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      border-radius: 22px;
+      background: #fff2f2;
+      color: #d70015;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .recording-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: #ff3b30;
+      animation: recPulse 1s infinite;
+    }
+    .cancel-rec-btn {
+      border: none;
+      background: transparent;
+      color: #6e6e73;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
     }
 
     .chat-send-btn {
@@ -783,6 +867,7 @@
       place-items: center;
       cursor: pointer;
       font-size: 14px;
+      flex-shrink: 0;
       transition: transform 0.15s ease, background 0.15s ease;
     }
     .chat-send-btn:hover {
@@ -793,7 +878,7 @@
     /* Username Prompt Overlay inside Chat View */
     .username-gate {
       position: absolute;
-      inset: 53px 0 0 0;
+      inset: 55px 0 0 0;
       z-index: 20;
       display: flex;
       align-items: center;
@@ -1033,7 +1118,6 @@
               </svg>
             </span>
           </div>
-          <span class="chat-header-sub">Replies from Admin Panel • 7-day chat</span>
         </div>
 
         <button type="button" class="chat-user-pill" id="changeUserBtn" title="Switch username">
@@ -1041,7 +1125,7 @@
         </button>
       </header>
 
-      <!-- Username Prompt Gate (Shows if visitor hasn't picked a username yet) -->
+      <!-- Username Prompt Gate -->
       <div class="username-gate" id="usernameGate">
         <div class="username-card">
           <img src="https://i.ibb.co/2082XnHx/yellow-pfp.jpg" alt="Arushi">
@@ -1059,14 +1143,39 @@
         </div>
       </div>
 
-      <!-- Bottom Text Input -->
+      <!-- Bottom Input Bar (Image + Text + Voice) -->
       <form class="chat-input-bar" id="chatForm">
-        <div class="chat-input-wrap">
-          <input type="text" id="chatMessageInput" placeholder="Text Message" autocomplete="off" required>
+        <input type="file" id="chatImageInput" accept="image/*" class="hidden">
+
+        <button type="button" class="chat-media-btn" id="chatImageBtn" title="Send Image" aria-label="Send Image">
+          <i class="fa-solid fa-camera"></i>
+        </button>
+
+        <!-- Default Text Input -->
+        <div class="chat-input-wrap" id="textInputWrap">
+          <input type="text" id="chatMessageInput" placeholder="Text Message" autocomplete="off">
           <button type="submit" class="chat-send-btn" aria-label="Send message">
             <i class="fa-solid fa-arrow-up"></i>
           </button>
         </div>
+
+        <!-- Active Voice Recording Bar (Hidden by default) -->
+        <div class="recording-bar hidden" id="recordingBar">
+          <div>
+            <span class="recording-dot"></span>
+            <span id="recordingTimer">0:00</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="cancel-rec-btn" id="cancelRecBtn">Cancel</button>
+            <button type="button" class="chat-send-btn" id="sendVoiceBtn" title="Send Voice Message">
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="chat-media-btn" id="chatVoiceBtn" title="Record Voice Message" aria-label="Record Voice Message">
+          <i class="fa-solid fa-microphone"></i>
+        </button>
       </form>
     </div>
   </section>
@@ -1099,13 +1208,11 @@
     }, 4500);
   </script>
 
-  <!-- LIVE CHAT SYSTEM (7-DAY RETENTION + FIREBASE READY) -->
+  <!-- LIVE CHAT SYSTEM (TEXT + IMAGE + VOICE + 7-DAY RETENTION) -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Optional: Paste your Firebase Realtime Database config here to sync with your Admin Panel across devices.
-    // Leave databaseURL empty ("") to use Local Demo Mode until you connect your admin panel.
     const CHAT_FIREBASE_CONFIG = {
       apiKey: "",
       authDomain: "",
@@ -1136,6 +1243,21 @@
     const chatForm = document.getElementById("chatForm");
     const chatMessageInput = document.getElementById("chatMessageInput");
 
+    // Media Controls
+    const chatImageBtn = document.getElementById("chatImageBtn");
+    const chatImageInput = document.getElementById("chatImageInput");
+    const chatVoiceBtn = document.getElementById("chatVoiceBtn");
+    const textInputWrap = document.getElementById("textInputWrap");
+    const recordingBar = document.getElementById("recordingBar");
+    const recordingTimer = document.getElementById("recordingTimer");
+    const cancelRecBtn = document.getElementById("cancelRecBtn");
+    const sendVoiceBtn = document.getElementById("sendVoiceBtn");
+
+    // Lightbox elements for clicking chat images
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCaption = document.getElementById("lbCaption");
+
     let db = null;
     let unsubscribeChat = null;
 
@@ -1162,6 +1284,7 @@
     }
 
     function closeChatTab() {
+      stopRecordingCleanup();
       chatView.classList.remove("active");
       appEl.classList.remove("hidden");
       bodyRoot.classList.remove("chat-mode");
@@ -1207,6 +1330,23 @@
       visitorUsernameInput.focus();
     });
 
+    async function pushPayload(payload) {
+      const username = localStorage.getItem(STORAGE_USER_KEY);
+      if (!username) return;
+      const roomId = sanitizeRoomId(username);
+
+      if (db) {
+        const roomRef = ref(db, `live_chats/${roomId}/messages`);
+        await push(roomRef, payload);
+      } else {
+        const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
+        if (!allLocal[roomId]) allLocal[roomId] = [];
+        allLocal[roomId].push(payload);
+        localStorage.setItem(STORAGE_MSGS_KEY, JSON.stringify(allLocal));
+        renderMessages(allLocal[roomId], username);
+      }
+    }
+
     function renderMessages(messages, username) {
       const now = Date.now();
       const validMessages = messages.filter(m => (now - m.timestamp) <= SEVEN_DAYS_MS);
@@ -1222,7 +1362,7 @@
         welcomeRow.className = "msg-row admin";
         welcomeRow.innerHTML = `
           <span class="msg-sender-tag">Arushi</span>
-          <div class="msg-bubble">Hey ${username}! 👋 Drop a message here, I'll reply from my admin panel soon 🤍</div>
+          <div class="msg-bubble">Hey ${username}! 👋 Drop a text, photo, or voice note here 🤍</div>
           <span class="msg-time">Just now</span>
         `;
         chatMessagesArea.appendChild(welcomeRow);
@@ -1240,7 +1380,30 @@
 
         const bubble = document.createElement("div");
         bubble.className = "msg-bubble";
-        bubble.textContent = msg.text;
+
+        if (msg.type === "image" && msg.mediaData) {
+          bubble.classList.add("image-bubble");
+          const img = document.createElement("img");
+          img.src = msg.mediaData;
+          img.alt = "Shared photo";
+          img.addEventListener("click", () => {
+            if (lightbox && lbImg) {
+              lbImg.src = msg.mediaData;
+              if (lbCaption) lbCaption.textContent = `Sent by ${isAdmin ? "Arushi" : username}`;
+              lightbox.classList.add("active");
+            }
+          });
+          bubble.appendChild(img);
+        } else if (msg.type === "audio" && msg.mediaData) {
+          bubble.classList.add("audio-bubble");
+          const audio = document.createElement("audio");
+          audio.controls = true;
+          audio.preload = "metadata";
+          audio.src = msg.mediaData;
+          bubble.appendChild(audio);
+        } else {
+          bubble.textContent = msg.text || "";
+        }
 
         const time = document.createElement("span");
         time.className = "msg-time";
@@ -1272,7 +1435,6 @@
 
           Object.entries(data).forEach(([key, val]) => {
             if (val && val.timestamp && (now - val.timestamp) > SEVEN_DAYS_MS) {
-              // Auto-delete messages older than 7 days
               remove(ref(db, `live_chats/${roomId}/messages/${key}`));
             } else if (val) {
               list.push(val);
@@ -1283,7 +1445,6 @@
           renderMessages(list, username);
         });
       } else {
-        // Local storage fallback
         const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
         const now = Date.now();
         const roomMsgs = (allLocal[roomId] || []).filter(m => (now - m.timestamp) <= SEVEN_DAYS_MS);
@@ -1293,31 +1454,174 @@
       }
     }
 
+    // 1. Send Text Message
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = chatMessageInput.value.trim();
       const username = localStorage.getItem(STORAGE_USER_KEY);
       if (!text || !username) return;
 
-      const roomId = sanitizeRoomId(username);
-      const payload = {
+      chatMessageInput.value = "";
+      await pushPayload({
         sender: "visitor",
         username: username,
+        type: "text",
         text: text,
         timestamp: Date.now()
+      });
+    });
+
+    // 2. Send Compressed Image Message
+    chatImageBtn.addEventListener("click", () => {
+      const username = localStorage.getItem(STORAGE_USER_KEY);
+      if (!username) return;
+      chatImageInput.click();
+    });
+
+    chatImageInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      const username = localStorage.getItem(STORAGE_USER_KEY);
+      if (!file || !username) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+
+          await pushPayload({
+            sender: "visitor",
+            username: username,
+            type: "image",
+            text: "📷 Photo",
+            mediaData: compressedDataUrl,
+            timestamp: Date.now()
+          });
+        };
+        img.src = ev.target.result;
       };
+      reader.readAsDataURL(file);
+      chatImageInput.value = "";
+    });
 
-      chatMessageInput.value = "";
+    // 3. Record & Send Voice Message
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+    let activeStream = null;
+    let shouldSendRecording = false;
 
-      if (db) {
-        const roomRef = ref(db, `live_chats/${roomId}/messages`);
-        await push(roomRef, payload);
+    function stopRecordingCleanup() {
+      clearInterval(recInterval);
+      recInterval = null;
+      recSeconds = 0;
+      recordingTimer.textContent = "0:00";
+      recordingBar.classList.add("hidden");
+      textInputWrap.classList.remove("hidden");
+      chatVoiceBtn.classList.remove("recording");
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+    }
+
+    chatVoiceBtn.addEventListener("click", async () => {
+      const username = localStorage.getItem(STORAGE_USER_KEY);
+      if (!username) return;
+
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        shouldSendRecording = true;
+        mediaRecorder.stop();
+        return;
+      }
+
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        shouldSendRecording = false;
+        mediaRecorder = new MediaRecorder(activeStream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const sendFlag = shouldSendRecording;
+          const chunks = [...audioChunks];
+          const mimeType = mediaRecorder.mimeType || "audio/webm";
+          stopRecordingCleanup();
+
+          if (sendFlag && chunks.length > 0) {
+            const blob = new Blob(chunks, { type: mimeType });
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+              await pushPayload({
+                sender: "visitor",
+                username: username,
+                type: "audio",
+                text: "🎤 Voice message",
+                mediaData: reader.result,
+                timestamp: Date.now()
+              });
+            };
+            reader.readAsDataURL(blob);
+          }
+        };
+
+        mediaRecorder.start();
+        textInputWrap.classList.add("hidden");
+        recordingBar.classList.remove("hidden");
+        chatVoiceBtn.classList.add("recording");
+
+        recSeconds = 0;
+        recordingTimer.textContent = "0:00";
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const mins = Math.floor(recSeconds / 60);
+          const secs = String(recSeconds % 60).padStart(2, "0");
+          recordingTimer.textContent = `${mins}:${secs}`;
+          if (recSeconds >= 60) {
+            shouldSendRecording = true;
+            mediaRecorder.stop();
+          }
+        }, 1000);
+      } catch (err) {
+        alert("Microphone permission is needed to send voice messages.");
+        stopRecordingCleanup();
+      }
+    });
+
+    cancelRecBtn.addEventListener("click", () => {
+      shouldSendRecording = false;
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
       } else {
-        const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
-        if (!allLocal[roomId]) allLocal[roomId] = [];
-        allLocal[roomId].push(payload);
-        localStorage.setItem(STORAGE_MSGS_KEY, JSON.stringify(allLocal));
-        renderMessages(allLocal[roomId], username);
+        stopRecordingCleanup();
+      }
+    });
+
+    sendVoiceBtn.addEventListener("click", () => {
+      shouldSendRecording = true;
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
       }
     });
   </script>
