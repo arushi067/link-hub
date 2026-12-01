@@ -506,10 +506,27 @@
       outline: none;
     }
 
+    .msg-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 3px 8px 0;
+    }
+
     .msg-time {
       font-size: 10px;
       color: #8e8e93;
-      margin: 3px 8px 0;
+    }
+
+    .msg-del-btn {
+      border: none;
+      background: transparent;
+      color: #8e8e93;
+      font-size: 11px;
+      padding: 0 2px;
+    }
+    .msg-del-btn:hover {
+      color: var(--red);
     }
 
     /* Reply Bar (Text + Image + Voice Note) */
@@ -726,7 +743,7 @@
           </div>
 
           <button type="button" class="danger-btn hidden" id="clearChatBtn">
-            Clear chat
+            Delete chat
           </button>
         </div>
 
@@ -835,6 +852,13 @@
     let db = null;
     let allRoomsData = {};
     let selectedRoomId = null;
+    let lastTimestamp = 0;
+
+    function nextSeqTimestamp() {
+      const now = Date.now();
+      lastTimestamp = now <= lastTimestamp ? lastTimestamp + 1 : now;
+      return lastTimestamp;
+    }
 
     try {
       const app = getApps().length > 0 ? getApp() : initializeApp(FIREBASE_CONFIG);
@@ -907,8 +931,9 @@
           Object.entries(msgsObj).forEach(([msgKey, msgVal]) => {
             if (msgVal && msgVal.timestamp && (now - msgVal.timestamp) > SEVEN_DAYS_MS) {
               remove(ref(db, `live_chats/${roomId}/messages/${msgKey}`));
-            } else if (msgVal) {
+            } else if (msgVal && msgVal.timestamp) {
               validList.push({ id: msgKey, ...msgVal });
+              if (msgVal.timestamp > lastTimestamp) lastTimestamp = msgVal.timestamp;
             }
           });
 
@@ -993,6 +1018,11 @@
       });
     }
 
+    async function deleteSingleMessage(roomId, msgId) {
+      if (!db || !roomId || !msgId) return;
+      await remove(ref(db, `live_chats/${roomId}/messages/${msgId}`));
+    }
+
     function renderActiveConversation(roomId) {
       const room = allRoomsData[roomId];
       if (!room) return;
@@ -1004,7 +1034,9 @@
 
       adminMessagesArea.innerHTML = "";
 
-      room.messages.forEach(msg => {
+      const sortedMsgs = [...room.messages].sort((a, b) => a.timestamp - b.timestamp);
+
+      sortedMsgs.forEach(msg => {
         const isAdmin = msg.sender === "admin";
         const row = document.createElement("div");
         row.className = `msg-row ${isAdmin ? "admin" : "visitor"}`;
@@ -1037,13 +1069,27 @@
           bubble.textContent = msg.text || "";
         }
 
+        const metaRow = document.createElement("div");
+        metaRow.className = "msg-meta-row";
+
         const time = document.createElement("span");
         time.className = "msg-time";
         time.textContent = formatTime(msg.timestamp);
+        metaRow.appendChild(time);
+
+        if (msg.id) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "msg-del-btn";
+          delBtn.title = "Delete message";
+          delBtn.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+          delBtn.addEventListener("click", () => deleteSingleMessage(roomId, msg.id));
+          metaRow.appendChild(delBtn);
+        }
 
         row.appendChild(tag);
         row.appendChild(bubble);
-        row.appendChild(time);
+        row.appendChild(metaRow);
         adminMessagesArea.appendChild(row);
       });
 
@@ -1057,7 +1103,7 @@
       await push(msgRef, {
         sender: "admin",
         username: room ? room.displayUser : selectedRoomId,
-        timestamp: Date.now(),
+        timestamp: nextSeqTimestamp(),
         ...payload
       });
     }
@@ -1215,7 +1261,7 @@
 
     clearChatBtn.addEventListener("click", async () => {
       if (!db || !selectedRoomId) return;
-      if (confirm(`Delete all messages with @${allRoomsData[selectedRoomId]?.displayUser}?`)) {
+      if (confirm(`Delete entire chat with @${allRoomsData[selectedRoomId]?.displayUser}?`)) {
         await remove(ref(db, `live_chats/${selectedRoomId}`));
       }
     });
