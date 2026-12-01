@@ -753,10 +753,28 @@
       border-bottom-left-radius: 5px;
     }
 
+    .msg-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 3px 8px 0;
+    }
+
     .msg-time {
       font-size: 10px;
       color: #8e8e93;
-      margin: 3px 8px 0;
+    }
+
+    .msg-del-btn {
+      border: none;
+      background: transparent;
+      color: #98989f;
+      font-size: 11px;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+    .msg-del-btn:hover {
+      color: #d94658;
     }
 
     /* Bottom Input Bar with Image & Voice Controls */
@@ -1208,7 +1226,7 @@
     }, 4500);
   </script>
 
-  <!-- LIVE CHAT SYSTEM (TEXT + IMAGE + VOICE + 7-DAY RETENTION) -->
+  <!-- LIVE CHAT SYSTEM (TEXT + IMAGE + VOICE + DELETE + 7-DAY RETENTION) -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -1244,7 +1262,6 @@
     const chatForm = document.getElementById("chatForm");
     const chatMessageInput = document.getElementById("chatMessageInput");
 
-    // Media Controls
     const chatImageBtn = document.getElementById("chatImageBtn");
     const chatImageInput = document.getElementById("chatImageInput");
     const chatVoiceBtn = document.getElementById("chatVoiceBtn");
@@ -1254,17 +1271,23 @@
     const cancelRecBtn = document.getElementById("cancelRecBtn");
     const sendVoiceBtn = document.getElementById("sendVoiceBtn");
 
-    // Lightbox elements for clicking chat images
     const lightbox = document.getElementById("lightbox");
     const lbImg = document.getElementById("lbImg");
     const lbCaption = document.getElementById("lbCaption");
 
     let db = null;
     let unsubscribeChat = null;
+    let lastTimestamp = 0;
 
     if (CHAT_FIREBASE_CONFIG.databaseURL) {
       const chatApp = getApps().length ? getApps()[0] : initializeApp(CHAT_FIREBASE_CONFIG);
       db = getDatabase(chatApp, CHAT_FIREBASE_CONFIG.databaseURL);
+    }
+
+    function nextSeqTimestamp() {
+      const now = Date.now();
+      lastTimestamp = now <= lastTimestamp ? lastTimestamp + 1 : now;
+      return lastTimestamp;
     }
 
     function sanitizeRoomId(name) {
@@ -1335,14 +1358,31 @@
       const username = localStorage.getItem(STORAGE_USER_KEY);
       if (!username) return;
       const roomId = sanitizeRoomId(username);
+      const fullPayload = { ...payload, timestamp: nextSeqTimestamp() };
 
       if (db) {
         const roomRef = ref(db, `live_chats/${roomId}/messages`);
-        await push(roomRef, payload);
+        await push(roomRef, fullPayload);
       } else {
         const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
         if (!allLocal[roomId]) allLocal[roomId] = [];
-        allLocal[roomId].push(payload);
+        const localId = "local_" + fullPayload.timestamp + "_" + Math.random().toString(36).slice(2, 7);
+        allLocal[roomId].push({ id: localId, ...fullPayload });
+        localStorage.setItem(STORAGE_MSGS_KEY, JSON.stringify(allLocal));
+        renderMessages(allLocal[roomId], username);
+      }
+    }
+
+    async function deleteMessage(msgId) {
+      const username = localStorage.getItem(STORAGE_USER_KEY);
+      if (!username || !msgId) return;
+      const roomId = sanitizeRoomId(username);
+
+      if (db) {
+        await remove(ref(db, `live_chats/${roomId}/messages/${msgId}`));
+      } else {
+        const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
+        allLocal[roomId] = (allLocal[roomId] || []).filter(m => m.id !== msgId);
         localStorage.setItem(STORAGE_MSGS_KEY, JSON.stringify(allLocal));
         renderMessages(allLocal[roomId], username);
       }
@@ -1350,7 +1390,13 @@
 
     function renderMessages(messages, username) {
       const now = Date.now();
-      const validMessages = messages.filter(m => (now - m.timestamp) <= SEVEN_DAYS_MS);
+      const validMessages = messages
+        .filter(m => m && m.timestamp && (now - m.timestamp) <= SEVEN_DAYS_MS)
+        .sort((a, b) => a.timestamp - b.timestamp);
+
+      if (validMessages.length > 0) {
+        lastTimestamp = Math.max(lastTimestamp, validMessages[validMessages.length - 1].timestamp);
+      }
 
       chatMessagesArea.innerHTML = `
         <div class="chat-retention-notice">
@@ -1364,7 +1410,7 @@
         welcomeRow.innerHTML = `
           <span class="msg-sender-tag">Arushi</span>
           <div class="msg-bubble">Hey ${username}! 👋 Drop a text, photo, or voice note here 🤍</div>
-          <span class="msg-time">Just now</span>
+          <div class="msg-meta-row"><span class="msg-time">Just now</span></div>
         `;
         chatMessagesArea.appendChild(welcomeRow);
         return;
@@ -1406,13 +1452,27 @@
           bubble.textContent = msg.text || "";
         }
 
+        const metaRow = document.createElement("div");
+        metaRow.className = "msg-meta-row";
+
         const time = document.createElement("span");
         time.className = "msg-time";
         time.textContent = formatTime(msg.timestamp);
+        metaRow.appendChild(time);
+
+        if (!isAdmin && msg.id) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "msg-del-btn";
+          delBtn.title = "Delete message";
+          delBtn.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+          delBtn.addEventListener("click", () => deleteMessage(msg.id));
+          metaRow.appendChild(delBtn);
+        }
 
         row.appendChild(tag);
         row.appendChild(bubble);
-        row.appendChild(time);
+        row.appendChild(metaRow);
         chatMessagesArea.appendChild(row);
       });
 
@@ -1438,11 +1498,10 @@
             if (val && val.timestamp && (now - val.timestamp) > SEVEN_DAYS_MS) {
               remove(ref(db, `live_chats/${roomId}/messages/${key}`));
             } else if (val) {
-              list.push(val);
+              list.push({ id: key, ...val });
             }
           });
 
-          list.sort((a, b) => a.timestamp - b.timestamp);
           renderMessages(list, username);
         });
       } else {
@@ -1467,8 +1526,7 @@
         sender: "visitor",
         username: username,
         type: "text",
-        text: text,
-        timestamp: Date.now()
+        text: text
       });
     });
 
@@ -1512,8 +1570,7 @@
             username: username,
             type: "image",
             text: "📷 Photo",
-            mediaData: compressedDataUrl,
-            timestamp: Date.now()
+            mediaData: compressedDataUrl
           });
         };
         img.src = ev.target.result;
@@ -1579,8 +1636,7 @@
                 username: username,
                 type: "audio",
                 text: "🎤 Voice message",
-                mediaData: reader.result,
-                timestamp: Date.now()
+                mediaData: reader.result
               });
             };
             reader.readAsDataURL(blob);
