@@ -1210,17 +1210,18 @@
 
   <!-- LIVE CHAT SYSTEM (TEXT + IMAGE + VOICE + 7-DAY RETENTION) -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const CHAT_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyBH6i8ezjhqxvGx8RZrpfVc-fcdgi0hhBM",
+      authDomain: "arushi-linkhub.firebaseapp.com",
+      databaseURL: "https://arushi-linkhub-default-rtdb.firebaseio.com",
+      projectId: "arushi-linkhub",
+      storageBucket: "arushi-linkhub.firebasestorage.app",
+      messagingSenderId: "974388315383",
+      appId: "1:974388315383:web:5629fbc1ba323cb6c43ff2",
+      measurementId: "G-VP68Q2Z86P"
     };
 
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1262,8 +1263,8 @@
     let unsubscribeChat = null;
 
     if (CHAT_FIREBASE_CONFIG.databaseURL) {
-      const chatApp = getApps().length ? getApps()[0] : initializeApp(CHAT_FIREBASE_CONFIG);
-      db = getDatabase(chatApp);
+      const chatApp = getApps().length > 0 ? getApp() : initializeApp(CHAT_FIREBASE_CONFIG);
+      db = getDatabase(chatApp, CHAT_FIREBASE_CONFIG.databaseURL);
     }
 
     function sanitizeRoomId(name) {
@@ -1336,8 +1337,13 @@
       const roomId = sanitizeRoomId(username);
 
       if (db) {
-        const roomRef = ref(db, `live_chats/${roomId}/messages`);
-        await push(roomRef, payload);
+        try {
+          const roomRef = ref(db, `live_chats/${roomId}/messages`);
+          await push(roomRef, payload);
+        } catch (err) {
+          console.error("Chat send failed:", err);
+          alert(`Could not send message: ${err.message}`);
+        }
       } else {
         const allLocal = JSON.parse(localStorage.getItem(STORAGE_MSGS_KEY) || "{}");
         if (!allLocal[roomId]) allLocal[roomId] = [];
@@ -1628,3 +1634,6 @@
 
 </body>
 </html>
+```[cite: 5, 7]
+
+If `chat-admin.html` still shows `Loading chats…` after you send a message from this updated `index.html`, open Firebase Realtime Database -> **Rules** and make sure `live_chats` allows reads for your signed-in admin (`".read": "auth != null"`) and writes for visitor rooms (`"$roomId": { ".read": true, ".write": true }`).
